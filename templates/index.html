@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwaazKhata — Voice-First Ledger for Bharat</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: #e2e8f0;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+      position: relative;
+      padding-bottom: 195px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    .brand h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.5px; }
+    .brand p { font-size: 0.8rem; opacity: 0.92; margin-top: 2px; }
+
+    .lang-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Step 1: Bright Totals Cards */
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 16px 16px 8px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .stat-card.cash { border-color: #bbf7d0; background: #f0fdf4; }
+    .stat-card.udhaar { border-color: #fecaca; background: #fef2f2; }
+    .stat-card.jama { border-color: #bfdbfe; background: #eff6ff; }
+
+    .stat-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+    .cash .stat-value { color: var(--green); }
+    .udhaar .stat-value { color: var(--red); }
+    .jama .stat-value { color: var(--blue); }
+
+    /* Live Transcript / Status Banner */
+    .transcript-box {
+      margin: 8px 16px;
+      background: #fff7ed;
+      border: 1.5px dashed #fdba74;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: #9a3412;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wave-bars {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+    }
+
+    .wave-bars.active { display: flex; }
+
+    .wave-bars span {
+      width: 4px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 4px;
+      animation: bounce 0.7s infinite ease-in-out;
+    }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes bounce {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    /* Ledger List */
+    .section-header {
+      padding: 10px 18px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-header h2 { font-size: 1rem; font-weight: 800; }
+    .clear-btn {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .ledger-list {
+      padding: 4px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .entry-left h3 { font-size: 1rem; font-weight: 700; }
+    .entry-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .entry-quote { font-size: 0.74rem; color: #64748b; font-style: italic; margin-top: 2px; }
+
+    .entry-right { text-align: right; }
+    .entry-amount { font-size: 1.15rem; font-weight: 800; }
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge-cash { background: var(--green-bg); color: var(--green); }
+    .badge-udhaar { background: var(--red-bg); color: var(--red); }
+    .badge-jama { background: var(--blue-bg); color: var(--blue); }
+
+    /* Bottom One-Thumb Dock */
+    .voice-dock {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 16px;
+      box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.08);
+      z-index: 20;
+    }
+
+    /* Step 2: Clickable Sample Voice Chips */
+    .sample-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .sample-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { background: #ffedd5; border-color: var(--primary); color: var(--primary-dark); }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mic-btn {
+      flex: 1;
+      height: 62px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
+      transition: transform 0.12s;
+    }
+
+    .mic-btn:active { transform: scale(0.98); }
+    .mic-btn.listening {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Step 4: SMS Receipt Pop-up Modal */
+    .sms-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: 92%;
+      max-width: 420px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-left: 5px solid #22c55e;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+      z-index: 50;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sms-toast.show { transform: translateX(-50%) translateY(0); }
+    .sms-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4ade80;
+      margin-bottom: 5px;
+    }
+    .sms-body { font-size: 0.86rem; line-height: 1.4; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <!-- Automatic SMS Receipt Pop-up -->
+  <div id="smsToast" class="sms-toast">
+    <div class="sms-header">
+      <span>📩 AUTO SMS RECEIPT SENT</span>
+      <button onclick="hideSms()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+    <div id="smsBody" class="sms-body"></div>
+  </div>
+
+  <div class="phone-shell">
+    <header>
+      <div class="brand">
+        <h1>🎙️ AwaazKhata</h1>
+        <p>Bolo aur Hisab Likho • Zero Typing</p>
+      </div>
+      <div class="lang-pill">हिन्दी / Hinglish</div>
+    </header>
+
+    <!-- Step 1: High-Contrast Totals -->
+    <section class="totals-grid">
+      <div class="stat-card cash">
+        <div class="stat-label">Cash Sale</div>
+        <div class="stat-value" id="cashTotal">₹0</div>
+      </div>
+      <div class="stat-card udhaar">
+        <div class="stat-label">Total Udhaar</div>
+        <div class="stat-value" id="udhaarTotal">₹0</div>
+      </div>
+      <div class="stat-card jama">
+        <div class="stat-label">Jama (Paid)</div>
+        <div class="stat-value" id="jamaTotal">₹0</div>
+      </div>
+    </section>
+
+    <!-- Step 2: Live Listening Wave & Transcript -->
+    <div class="transcript-box">
+      <span id="statusText">Mic dabao ya neeche sample command tap karo 👇</span>
+      <div id="waveBars" class="wave-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Ledger Entries -->
+    <div class="section-header">
+      <h2>Aaj ka Khata (Recent Entries)</h2>
+      <button class="clear-btn" onclick="clearLedger()">Reset</button>
+    </div>
+    <div id="ledgerList" class="ledger-list"></div>
+
+    <!-- Step 1 & 2: One-Thumb Mic + Sample Voice Chips -->
+    <div class="voice-dock">
+      <div class="sample-chips">
+        <button class="chip" onclick="runSample('Ramesh ke naam 200 rupaye udhaar likho')">🗣️ "Ramesh ke naam 200 udhaar"</button>
+        <button class="chip" onclick="runSample('50 rupees cash sale doodh')">🗣️ "50 rupees cash sale doodh"</button>
+        <button class="chip" onclick="runSample('Suresh ne 500 jama kiye')">🗣️ "Suresh ne 500 jama kiye"</button>
+        <button class="chip" onclick="runSample('Anita 120 rupaye udhaar sugar')">🗣️ "Anita 120 udhaar sugar"</button>
+      </div>
+      <div class="mic-row">
+        <button id="micBtn" class="mic-btn" onclick="toggleListening()">
+          <span id="micIcon">🎤</span>
+          <span id="micLabel">Boliye (Tap to Speak)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let recognition = null;
+    let isListening = false;
+    let silenceTimer = null;
+    let finalTranscript = "";
+    let smsTimeout = null;
+
+    // Soft Beep via Web Audio API (no external audio file needed)
+    function playSoftBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return null;
+
+      const rec = new SpeechRecognition();
+      rec.lang = "hi-IN";
+      rec.interimResults = true;
+      rec.continuous = true;
+
+      rec.onstart = () => {
+        isListening = true;
+        finalTranscript = "";
+        document.getElementById("micBtn").classList.add("listening");
+        document.getElementById("micLabel").textContent = "Sun raha hoon... Boliye";
+        document.getElementById("waveBars").classList.add("active");
+        document.getElementById("statusText").textContent = "Listening... (1.5s rukne par auto-save hoga)";
+        resetSilenceTimer();
+      };
+
+      rec.onresult = (event) => {
+        resetSilenceTimer();
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += text + " ";
+          } else {
+            interim += text;
+          }
+        }
+        const display = (finalTranscript + interim).trim();
+        if (display) {
+          document.getElementById("statusText").textContent = `🗣️ "${display}"`;
+        }
+      };
+
+      rec.onerror = (err) => {
+        stopListeningUI();
+        document.getElementById("statusText").textContent = "Mic permission nahi mili — upar ke sample buttons try karein!";
+      };
+
+      rec.onend = () => {
+        const captured = finalTranscript.trim();
+        stopListeningUI();
+        if (captured) {
+          submitTranscript(captured);
+        }
+      };
+
+      return rec;
+    }
+
+    // Step 3: Automatically stop listening after 1.5 seconds of silence
+    function resetSilenceTimer() {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        if (isListening && recognition) {
+          recognition.stop();
+        }
+      }, 1500);
+    }
+
+    function stopListeningUI() {
+      isListening = false;
+      clearTimeout(silenceTimer);
+      document.getElementById("micBtn").classList.remove("listening");
+      document.getElementById("micLabel").textContent = "Boliye (Tap to Speak)";
+      document.getElementById("waveBars").classList.remove("active");
+    }
+
+    function toggleListening() {
+      playSoftBeep();
+      if (!recognition) {
+        recognition = setupSpeechRecognition();
+      }
+      if (!recognition) {
+        document.getElementById("statusText").textContent = "Browser mic unsupported — sample buttons tap karein!";
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+
+    function runSample(sampleText) {
+      playSoftBeep();
+      document.getElementById("waveBars").classList.add("active");
+      document.getElementById("statusText").textContent = `🗣️ "${sampleText}"`;
+      setTimeout(() => {
+        document.getElementById("waveBars").classList.remove("active");
+        submitTranscript(sampleText);
+      }, 650);
+    }
+
+    async function submitTranscript(transcript) {
+      try {
+        const res = await fetch("/api/voice-entry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          document.getElementById("statusText").textContent = `⚠️ ${data.error}`;
+          return;
+        }
+        renderLedger(data.ledger);
+        const p = data.parsed;
+        document.getElementById("statusText").textContent =
+          `✅ Saved: ${p.customer_name} • ₹${p.amount} (${p.entry_type})`;
+
+        if (data.sms_receipt) {
+          showSms(data.sms_receipt);
+        }
+      } catch (e) {
+        document.getElementById("statusText").textContent = "Server error — check connection.";
+      }
+    }
+
+    function showSms(message) {
+      const toast = document.getElementById("smsToast");
+      document.getElementById("smsBody").textContent = message;
+      toast.classList.add("show");
+      clearTimeout(smsTimeout);
+      smsTimeout = setTimeout(hideSms, 5500);
+    }
+
+    function hideSms() {
+      document.getElementById("smsToast").classList.remove("show");
+    }
+
+    function renderLedger(data) {
+      document.getElementById("cashTotal").textContent = `₹${data.totals.cash_sale}`;
+      document.getElementById("udhaarTotal").textContent = `₹${data.totals.udhaar_pending}`;
+      document.getElementById("jamaTotal").textContent = `₹${data.totals.payment_received}`;
+
+      const list = document.getElementById("ledgerList");
+      list.innerHTML = "";
+
+      data.entries.forEach((item) => {
+        let badgeClass = "badge-cash";
+        let sign = "+";
+        if (item.entry_type === "Udhaar Given") { badgeClass = "badge-udhaar"; sign = "₹"; }
+        else if (item.entry_type === "Payment Received") { badgeClass = "badge-jama"; sign = "₹"; }
+        else { sign = "₹"; }
+
+        const card = document.createElement("div");
+        card.className = "entry-card";
+        card.innerHTML = `
+          <div class="entry-left">
+            <h3>${item.customer_name}</h3>
+            <div class="entry-meta">📦 ${item.item_name} • 🕒 ${item.created_at}</div>
+            <div class="entry-quote">"${item.raw_transcript}"</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount">${sign}${item.amount}</div>
+            <span class="badge ${badgeClass}">${item.entry_type}</span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    async function loadInitial() {
+      const res = await fetch("/api/ledger");
+      const data = await res.json();
+      renderLedger(data);
+    }
+
+    async function clearLedger() {
+      const res = await fetch("/api/clear", { method: "POST" });
+      const data = await res.json();
+      renderLedger(data);
+      document.getElementById("statusText").textContent = "Khata reset ho gaya. Nayi entry bolein!";
+    }
+
+    loadInitial();
+  </script>
+</body>
+</html>
